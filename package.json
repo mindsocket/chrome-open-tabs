@@ -1,5 +1,5 @@
 {
-  "name": "chrome-open-tabs",
+  "name": "@mindsocket/chrome-open-tabs",
   "version": "1.0.0",
   "description": "Read open tabs from Chrome browser sync databases",
   "main": "index.js",

@@ -6,12 +6,12 @@ Read open browser tabs from Chrome's sync database.
 
 **Global install** (recommended for regular use):
 ```bash
-npm install -g chrome-open-tabs
+npm install -g @mindsocket/chrome-open-tabs
 ```
 
 **One-off via npx** (no install needed):
 ```bash
-npx chrome-open-tabs --profile "Profile 1" --json
+npx @mindsocket/chrome-open-tabs --profile "Profile 1" --json
 ```
 
 **From source:**

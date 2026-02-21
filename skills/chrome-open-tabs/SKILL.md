@@ -5,9 +5,9 @@ description: Read currently open browser tabs from Chrome's sync database. Use w
 
 # chrome-open-tabs
 
-Install once: `npm install -g chrome-open-tabs`
+Install once: `npm install -g @mindsocket/chrome-open-tabs`
 
-Or one-off: `npx chrome-open-tabs ...`
+Or one-off: `npx @mindsocket/chrome-open-tabs ...`
 
 ## Hierarchy
 
