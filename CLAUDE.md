@@ -1,11 +1,11 @@
-# chrome-tabs
+# chrome-open-tabs
 
 CLI tool to read open tabs from Chrome sync database. CommonJS, Node/Bun, no build step.
 
 ## Structure
 
 - `index.js` — full implementation (protobuf parser, LevelDB reader, Commander CLI)
-- `skills/chrome-tabs` — Skill for AI agent usage. Follow Claude and Openclaw skill format
+- `skills/chrome-open-tabs` — Skill for AI agent usage. Follow Claude and Openclaw skill format
 
 ## Key design decisions
 

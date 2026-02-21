@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * chrome-tabs — read open tabs from Chrome sync databases
+ * chrome-open-tabs — read open tabs from Chrome sync databases
  *
  * Proto layout (confirmed from data):
  *   SessionSpecifics: field 1=session_tag, field 2=SessionHeader, field 3=SessionTab
@@ -20,7 +20,9 @@ const { Command } = require('commander');
 const levelup = require('levelup');
 const leveldown = require('leveldown');
 
-const DEFAULT_USER_DATA = path.join(os.homedir(), 'Library/Application Support/Google/Chrome');
+const DEFAULT_USER_DATA = os.platform() === 'win32'
+  ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Google', 'Chrome', 'User Data')
+  : path.join(os.homedir(), 'Library/Application Support/Google/Chrome');
 const DEFAULT_PROFILE = 'Default';
 
 // --- Protobuf parser ---
@@ -186,7 +188,7 @@ async function loadTabs(userDataDir, profile) {
 const program = new Command();
 
 program
-  .name('chrome-tabs')
+  .name('chrome-open-tabs')
   .description([
     'List open tabs from Chrome sync database.',
     '',
