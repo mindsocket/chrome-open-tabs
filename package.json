@@ -1,0 +1,16 @@
+{
+  "name": "chrome-tabs",
+  "version": "1.0.0",
+  "description": "Read open tabs from Chrome (and Chrome-like) browser sync databases",
+  "main": "index.js",
+  "bin": {
+    "chrome-tabs": "./index.js"
+  },
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "commander": "^14.0.3",
+    "leveldown": "^6.1.1",
+    "levelup": "^5.1.1"
+  }
+}
