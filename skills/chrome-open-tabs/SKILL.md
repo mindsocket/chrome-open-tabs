@@ -1,6 +1,6 @@
 ---
 name: chrome-open-tabs
-description: Read currently open browser tabs from Chrome's sync database. Use when you need to know what URLs the user has open in Chrome, or want to list tabs from a synced device (e.g. their phone).
+description: Read currently open browser tabs from Chrome or other Chromium browsers (Arc, Brave, Edge, etc.). Use when you need to know what URLs the user has open, or want to list tabs from a synced device (e.g. Chrome on their phone).
 ---
 
 # chrome-open-tabs
@@ -15,16 +15,24 @@ Or one-off: `npx @mindsocket/chrome-open-tabs ...`
 
 | Option | Default | Notes |
 |---|---|---|
-| `--user-data` | Chrome | override to read from a different Chrome-based installation |
-| `--profile` | `Default` | Chrome's primary signed-in profile is usually `Profile 1` |
-| `--device` | all | Filter to one synced device (phone, laptop, etc.) |
+| `--user-data` | Chrome | path to browser's User Data dir |
+| `--profile` | `Default` | Try `Profile 1`, `Profile 2` etc if Default not right |
+| `--device` | all | filter to one synced device; requires browser to be closed |
+
+## Mode
+
+Always prints to stderr: `[sync-data]` or `[session-files]`
+
+- **sync-data** — reads Chrome sync LevelDB; shows tabs across all synced devices
+- **session-files** — reads local SNSS session file; local tabs only, no device info; used when browser has no sync data or is running
 
 ## Common workflow
 
 ```bash
-# 1. Find which devices are synced on a profile
-chrome-open-tabs --profile "Profile 1" devices --json
-# → ["MacBook-Air", "Pixel 9a"]
+# 1. Find which devices are synced
+chrome-open-tabs --profile "Profile 1" devices
+# → MacBook Air
+# → Pixel 9a
 
 # 2. Get tabs from a specific device
 chrome-open-tabs --profile "Profile 1" --device "Pixel 9a" --json
@@ -33,7 +41,14 @@ chrome-open-tabs --profile "Profile 1" --device "Pixel 9a" --json
 chrome-open-tabs --profile "Profile 1" --json
 ```
 
+## Other browsers
+
+```bash
+# Arc
+chrome-open-tabs --user-data "$HOME/Library/Application Support/Arc/User Data"
+```
+
 ## Notes
 
-- Chrome must not be running when reading its own active profile (DB locked). Close Chrome first (with user's blessing).
-- Only works with Chrome's sync. Other Chromium based browsers are likely to return empty.
+- `--device` and `devices` require sync data — both error if the browser is running
+- If the browser is running, falls back to session files automatically (local tabs only)

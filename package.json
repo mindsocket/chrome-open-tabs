@@ -1,13 +1,14 @@
 {
   "name": "@mindsocket/chrome-open-tabs",
-  "version": "1.0.0",
-  "description": "Read open tabs from Chrome browser sync databases",
+  "version": "1.1.0",
+  "description": "Read open tabs from Chrome and other Chromium browsers",
   "main": "index.js",
   "bin": {
     "chrome-open-tabs": "./index.js"
   },
   "files": [
-    "index.js"
+    "index.js",
+    "lib/"
   ],
   "engines": {
     "node": ">=18"
