@@ -40,7 +40,7 @@ const program = new Command();
 program
   .name('chrome-open-tabs')
   .description('List open tabs from Chrome and other Chromium browsers')
-  .version('1.1.0')
+  .version('1.1.1')
   .option('--user-data <path>', 'path to browser User Data dir', DEFAULT_USER_DATA)
   .option('--profile <name>', 'profile folder name', DEFAULT_PROFILE)
   .option('--device <name>', 'filter tabs to one device (sync only)')
