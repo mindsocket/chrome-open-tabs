@@ -4,7 +4,7 @@
   "description": "Read open tabs from Chrome and other Chromium browsers",
   "main": "index.js",
   "bin": {
-    "chrome-open-tabs": "./index.js"
+    "chrome-open-tabs": "index.js"
   },
   "files": [
     "index.js",
