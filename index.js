@@ -3,15 +3,17 @@
 'use strict';
 
 const { Command } = require('commander');
-const fixture = require('./lib/fixture.js');
 
 // A fixture swaps only where the data comes from; everything downstream —
 // targeting, --device filtering, staleness, rendering — stays the real path.
-const { resolveBrowsers, resolveProfiles } = fixture.active()
-  ? fixture
+// Lazy so the published package (which ships neither the fixture nor the
+// scenarios) never evaluates the eval code.
+const useFixture = Boolean(process.env.CHROME_OPEN_TABS_FIXTURE);
+const { resolveBrowsers, resolveProfiles } = useFixture
+  ? require('./evals/fixture.js')
   : require('./lib/browsers.js');
-const { readProfileTabs } = fixture.active()
-  ? fixture
+const { readProfileTabs } = useFixture
+  ? require('./evals/fixture.js')
   : require('./lib/read-tabs.js');
 
 /** Read every targeted profile, tolerating profiles with no readable tab store. */

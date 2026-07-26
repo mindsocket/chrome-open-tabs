@@ -33,7 +33,7 @@ drift from what the tool actually prints.
 CHROME_OPEN_TABS_FIXTURE=evals/scenarios/mixed-devices.json node index.js discover --counts
 ```
 
-`lib/fixture.js` documents the schema. `scenarios/mixed-devices.json` holds a
+`evals/fixture.js` documents the schema. `scenarios/mixed-devices.json` holds a
 fresh device beside a 14-hour-stale one, a fresh-but-empty device, a 110-day
 abandoned profile, a locked database, and a profile that fails to read.
 
