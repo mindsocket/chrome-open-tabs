@@ -3,8 +3,16 @@
 'use strict';
 
 const { Command } = require('commander');
-const { resolveBrowsers, resolveProfiles } = require('./lib/browsers.js');
-const { readProfileTabs } = require('./lib/read-tabs.js');
+const fixture = require('./lib/fixture.js');
+
+// A fixture swaps only where the data comes from; everything downstream —
+// targeting, --device filtering, staleness, rendering — stays the real path.
+const { resolveBrowsers, resolveProfiles } = fixture.active()
+  ? fixture
+  : require('./lib/browsers.js');
+const { readProfileTabs } = fixture.active()
+  ? fixture
+  : require('./lib/read-tabs.js');
 
 /** Read every targeted profile, tolerating profiles with no readable tab store. */
 async function readTargets(opts) {
@@ -126,6 +134,9 @@ withTargeting(program.command('tabs', { isDefault: true }))
           account: s.profile.account || null,
           mode: s.mode || null,
           note: s.reason || null,
+          // Locked means "synced devices are unreadable right now", which is not
+          // the same as having none — callers need to tell those apart.
+          locked: Boolean(s.locked),
           devices: [...s.knownDevices].sort().map(name => ({
             name,
             lastSynced: s.syncTimes && s.syncTimes.get(name)
@@ -149,7 +160,7 @@ withTargeting(program.command('tabs', { isDefault: true }))
     for (const source of sources) {
       const label = `${source.browser.key}/${source.profile.dir}`;
       if (source.error) {
-        console.error(`[${label}] error: ${source.error}`);
+        console.log(`[${label}] error: ${source.error}`);
         continue;
       }
       const fresh = ago(freshest(source.syncTimes));
@@ -159,7 +170,7 @@ withTargeting(program.command('tabs', { isDefault: true }))
       const total = multiDevice
         ? `${plural(source.allTabs.size, 'unique tab')}`
         : plural(source.allTabs.size, 'tab');
-      console.error(`[${label}] ${source.mode} — ${source.reason} (${total}${age})`);
+      console.log(`[${label}] ${source.mode} — ${source.reason} (${total}${age})`);
 
       // Same per-device breakdown discover gives, so the two agree.
       if (multiDevice) {
@@ -167,10 +178,11 @@ withTargeting(program.command('tabs', { isDefault: true }))
           const count = [...source.allTabs.values()].filter(t => t.devices.has(device)).length;
           const seen = ago(source.syncTimes && source.syncTimes.get(device));
           const shown = opts.device && device.toLowerCase() === opts.device.toLowerCase() ? '  ← listed' : '';
-          console.error(`    ${device}: ${plural(count, 'tab')}${seen ? ` (synced ${seen})` : ''}${shown}`);
+          console.log(`    ${device}: ${plural(count, 'tab')}${seen ? ` (synced ${seen})` : ''}${shown}`);
         }
       }
     }
+    console.log();
 
     if (merged.size === 0) {
       console.log('No open tabs found.');
@@ -277,7 +289,7 @@ withTargeting(program.command('discover'))
     }
 
     if (!opts.counts) {
-      console.error('Tip: add --counts for devices and tab counts.');
+      console.log('Tip: add --counts for devices and tab counts.');
     }
   });
 

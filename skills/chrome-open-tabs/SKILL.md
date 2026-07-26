@@ -1,83 +1,74 @@
 ---
 name: chrome-open-tabs
-description: Read currently open browser tabs from Chrome or other Chromium browsers (Brave, Arc, Edge, etc.). Use when you need to know what URLs the user has open, or want to list tabs from a synced device (e.g. Chrome on their phone).
+description: Read browser tab URLs and titles from Chrome or other Chromium browsers (Brave, Arc, Edge, Vivaldi, Opera), including tabs synced from other devices. Use to determine what the user has open or is looking at — "what have I got open in Chrome", "review my tabs", "what's open on my phone". Can't read history, settings, or anything else.
 ---
 
 # chrome-open-tabs
 
-Install once: `npm install -g @mindsocket/chrome-open-tabs`
+Lists open tabs by reading Chromium browsers' on-disk stores.
+`npx @mindsocket/chrome-open-tabs …`, or `npm install -g @mindsocket/chrome-open-tabs`.
 
-Or one-off: `npx @mindsocket/chrome-open-tabs ...`
+## Answering
 
-## Two commands
+Answer the question at the length it deserves. The tool prints far more than any
+one question needs — profile names, account emails, modes, per-device counts,
+ages — and repeating it back is cognitive load, not thoroughness. A tab count is
+an answer in one line. Quote a detail only where it changes the answer or the
+user's next move.
 
-| Command | Purpose |
-|---|---|
-| `discover` | what browsers, profiles and devices exist |
-| `tabs` (default) | the actual tab list |
+Freshness is the main case. Fresh data needs no remark; say how old a reading is
+when its age undermines what you'd otherwise be claiming.
 
-Both take the same targeting options; omit them to target everything.
+Don't explain a failure you can't see the cause of. Report what the error says
+and leave it there.
 
-| Option | Meaning |
-|---|---|
-| `-b, --browser` | `chrome`, `brave`, `arc`, `edge`, … or a User Data path |
-| `-p, --profile` | folder (`Profile 1`), display name (`Personal`), account email, or a path |
-| `-d, --device` | synced device name (`tabs` only) |
-| `--json` | machine-readable output |
+## Snapshots, not live tabs
 
-## Workflow
+Every reading is a snapshot with an age, not the live browser. Absence is the
+weaker evidence: a tab in a 14-hour-old snapshot really was open then, but one
+missing from it may have been opened and closed between syncs.
 
-```bash
-# 1. What's here? (fast — structure only)
-chrome-open-tabs discover
+- **Stale** — that browser hasn't run since it last synced.
+- **Missing device** — same cause, reads as "no tabs" rather than an error.
+- **Locked** — a running browser holds its sync DB open, so the read falls back
+  to local tabs and synced devices vanish (`locked` in JSON).
 
-# 2. Tab counts and synced devices (opens each tab store)
-chrome-open-tabs discover --counts --json
+The fix is in the browser, not the tool: opening the browser that owns the
+missing tabs, or closing the one holding the lock, makes it sync. Tell the user
+that — not to re-run a command.
 
-# 3. Tabs for a profile, or a single device
-chrome-open-tabs -p Personal --json
-chrome-open-tabs -p Personal -d Phone --json
+## Commands
 
-# 4. Everything, everywhere
-chrome-open-tabs --json
-```
+- `discover` — browsers, profiles, devices. `--counts` adds tab counts by opening
+  every store (slow).
+- `tabs` (default) — the list.
 
-`tabs --json` returns `{ sources, tabs }` — `sources` records which profile was
-read, in which mode, and any per-profile error; each tab carries the `browsers`,
-`profiles` and `devices` it appeared in.
+Both take `-b/--browser` (name or User Data path), `-p/--profile` (folder, display
+name, account email, or path), `--json`. `tabs` adds `-d/--device`, `--pinned`.
 
-## Read modes (reported on stderr per profile)
+Omitting a level targets everything at it. Target as narrowly as the question
+allows. Tip: Use `discover` to work out targeted `--browser`/`--profile`/`--device` params for calling `tabs`.
 
-- `sync-data` — sync LevelDB; covers all synced devices. Needed for `--device`
-- `session-files` — local SNSS file; used when there's no sync data or the
-  browser holds the DB open. Local tabs only, no device info
-- `arc-sidebar` — Arc's own store. Local only; Arc spaces appear as profiles;
-  pinned tabs excluded unless `--pinned`
+## Output
 
-## Stale sync data — always check the age
-
-Every output carries a sync age; `--json` gives `lastSynced` ISO timestamps per
-device and per profile. **Check it before trusting a tab list.**
+All on stdout, provenance above the tabs:
 
 ```
-Profile 1  "Personal"  personal@example.com
-    73 unique tabs via sync-data, updated 1h ago
-      Laptop: 70 tabs (synced 1h ago)
-      Phone: 71 tabs (synced 13h ago)
+[chrome/Default] sync-data — sync database (6 unique tabs, updated 12m ago)
+    Pixel-Test: 3 tabs (synced 14h ago)
+    Workshop-Laptop: 4 tabs (synced 12m ago)
 ```
 
-`tabs` prints the same breakdown to stderr. Per-device counts overlap (a tab open
-on two devices counts under both), so they can exceed the profile total, which
-counts unique URLs.
+`--json` gives `{ sources, tabs }`; `sources[]` carries `mode`, `note`, `locked`,
+`error`, `devices[].lastSynced` (UTC ISO — convert before quoting a local time).
+Read `sources` too: empty `tabs` beside a `sources` error is a failed read, not an
+empty browser.
 
-Sync data is only as fresh as the last time that browser ran. A browser closed
-for days holds an old snapshot — mobile devices may be missing from it entirely.
-If a device you expect isn't listed, or its age is stale, have the user open that
-browser, let it sync, then re-run. (Brave in particular: its local DB showed only
-the desktop session until Brave was launched once.)
+## Modes
 
-## Notes
-
-- A missing/unreadable profile doesn't abort the run — it's reported in `sources`
-- `--device` errors if no targeted profile knows that device, and lists the ones
-  it does know
+- `sync-data` — sync database; the only mode that sees other devices, so `-d`
+  needs it.
+- `session-files` — local only, no device info. Used when there's no sync DB, or
+  it's locked.
+- `arc-sidebar` — Arc only; spaces appear as profiles, pinned excluded unless
+  `--pinned`.

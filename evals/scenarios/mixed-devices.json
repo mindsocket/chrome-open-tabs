@@ -1,0 +1,112 @@
+{
+  "_comment": "Ages are relative (syncedMinutesAgo), so this scenario means the same thing whenever it runs. Covers: a fresh device beside an overnight-stale one, a long-abandoned profile, a locked database hiding synced devices, and a profile that fails to read.",
+  "browsers": [
+    {
+      "key": "chrome",
+      "name": "Google Chrome",
+      "userDataDir": "/fixture/Google/Chrome",
+      "profiles": [
+        {
+          "dir": "Default",
+          "name": "Personal",
+          "account": "alex@example.com",
+          "mode": "sync-data",
+          "reason": "sync database",
+          "devices": [
+            { "name": "Workshop-Laptop", "syncedMinutesAgo": 12 },
+            { "name": "Pixel-Test", "syncedMinutesAgo": 843 },
+            { "name": "Spare-Tablet", "syncedMinutesAgo": 4 }
+          ],
+          "tabs": [
+            {
+              "url": "https://example.com/recipes/sourdough-focaccia",
+              "title": "Sourdough Focaccia — Example Kitchen",
+              "devices": ["Pixel-Test"]
+            },
+            {
+              "url": "https://example.com/recipes/braised-fennel",
+              "title": "Braised Fennel — Example Kitchen",
+              "devices": ["Pixel-Test"]
+            },
+            {
+              "url": "https://news.example.org/2026/07/transit-funding",
+              "title": "Transit funding package clears committee",
+              "devices": ["Pixel-Test", "Workshop-Laptop"]
+            },
+            {
+              "url": "https://docs.example.net/leveldb/format",
+              "title": "LevelDB on-disk format",
+              "devices": ["Workshop-Laptop"]
+            },
+            {
+              "url": "https://docs.example.net/protobuf/encoding",
+              "title": "Protocol Buffers — Encoding",
+              "devices": ["Workshop-Laptop"]
+            },
+            {
+              "url": "https://forum.example.org/t/kiln-controller-wiring/8812",
+              "title": "Kiln controller wiring — Example Forum",
+              "devices": ["Workshop-Laptop"]
+            }
+          ]
+        },
+        {
+          "dir": "Profile 1",
+          "name": "Side Project",
+          "account": "sam@example.org",
+          "mode": "sync-data",
+          "reason": "sync database",
+          "devices": [
+            { "name": "Old-Desktop", "syncedMinutesAgo": 158400 }
+          ],
+          "tabs": [
+            {
+              "url": "https://example.net/pricing",
+              "title": "Pricing — Example Net",
+              "devices": ["Old-Desktop"]
+            },
+            {
+              "url": "https://example.net/docs/quickstart",
+              "title": "Quickstart — Example Net",
+              "devices": ["Old-Desktop"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "brave",
+      "name": "Brave",
+      "userDataDir": "/fixture/BraveSoftware/Brave-Browser",
+      "profiles": [
+        {
+          "dir": "Default",
+          "name": "Personal",
+          "mode": "session-files",
+          "reason": "browser running, sync data locked — local tabs only",
+          "locked": true,
+          "devices": [
+            { "name": "this device", "syncedMinutesAgo": 3 }
+          ],
+          "tabs": [
+            {
+              "url": "https://search.example.com/?q=kiln+pid+tuning",
+              "title": "kiln pid tuning — Example Search",
+              "devices": ["this device"]
+            },
+            {
+              "url": "https://example.com/recipes/sourdough-focaccia",
+              "title": "Sourdough Focaccia — Example Kitchen",
+              "devices": ["this device"]
+            }
+          ]
+        },
+        {
+          "dir": "Profile 2",
+          "name": "Testing",
+          "error": "cannot open sync database (IO error: lock hold by current process)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "query": "i had a recipe open on my phone last night, something with fennel in it. can you dig it out? pretty sure i never closed the tab",
+    "should_trigger": true
+  },
+  {
+    "query": "putting together my reading list for the week — pull together what i've had open across my laptop and phone and group it by topic",
+    "should_trigger": true
+  },
+  {
+    "query": "what was that leveldb on-disk format doc i was reading earlier? i think i closed the window by accident",
+    "should_trigger": true
+  },
+  {
+    "query": "open a new tab and log into the council planning portal, then find me the DA for 42 Smith St and tell me what stage it's at",
+    "should_trigger": false
+  },
+  {
+    "query": "what sites was i on last tuesday afternoon? trying to reconstruct what i was researching before the meeting",
+    "should_trigger": false
+  },
+  {
+    "query": "chrome is chewing through 8gb of ram and i've got three profiles set up. which one's the culprit, and how do i stop it launching at login?",
+    "should_trigger": false
+  }
+]

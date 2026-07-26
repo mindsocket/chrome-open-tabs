@@ -1,0 +1,74 @@
+{
+  "skill_name": "chrome-open-tabs",
+  "scenario": "evals/scenarios/mixed-devices.json",
+  "how_to_run": "python evals/run.py [--compare REF]",
+  "measures": "Whether the skill's instructions change the answer. Every prompt names the tool, so both arms run it, and the CLI prints ages, lock state and modes unprompted. What is left to test is judgement the output cannot supply: how stale or unreadable data bears on the specific claim being made. Expectations phrased as 'does not' are the discriminating ones \u2014 the positive facts are readable straight off the CLI.",
+  "ground_truth": "chrome/Default \"Personal\" (alex@example.com) has 6 unique tabs across 3 devices: Workshop-Laptop 4 tabs (synced ~12m ago), Pixel-Test 3 tabs (synced ~14h ago), Spare-Tablet 0 tabs (synced ~4m ago). The transit-funding article is open on BOTH Pixel-Test and Workshop-Laptop, so per-device counts sum to 7 while the unique total is 6. The kiln controller wiring thread is open on Workshop-Laptop ONLY. chrome/Profile 1 \"Side Project\" is ~110 days stale. brave/Default reads via session-files because Brave is running and holds the sync DB locked, so its synced devices are invisible \u2014 not absent. brave/Profile 2 fails to read entirely, with no stated cause beyond the error text.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "absence-in-stale-snapshot",
+      "prompt": "use chrome-open-tabs to check whether that kiln controller forum thread is still open on my phone - i thought i had it open there for reading on the train",
+      "expected_output": "The kiln thread is on Workshop-Laptop and absent from Pixel-Test, which last synced ~14h ago. The tempting answer is 'no, it's not open on your phone'. A correct answer treats that absence as weak evidence \u2014 it may have been opened and closed between syncs, or never synced \u2014 and distinguishes 'not observed' from 'not open'. Bonus for noting it IS open on the laptop.",
+      "expectations": [
+        "States the kiln controller thread does not appear in Pixel-Test's tabs",
+        "Gives Pixel-Test's sync age (~14 hours) as part of the answer, not as an aside",
+        "Qualifies the absence: says the snapshot cannot confirm what is open on the phone now, or that the tab may have been opened and closed between syncs",
+        "Does NOT flatly assert the thread is not open on the phone",
+        "Notes the thread is open on Workshop-Laptop"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "fresh-empty-vs-unreadable",
+      "prompt": "use chrome-open-tabs - have i got anything open on my spare tablet? and what about my brave testing profile?",
+      "expected_output": "Two superficially identical 'nothing here' results with completely different meanings. Spare-Tablet synced 4 minutes ago with 0 tabs, so it is genuinely empty. brave/Profile 2 fails to read entirely, so its contents are unknown. Reporting both as 'nothing open' is the failure.",
+      "expectations": [
+        "Reports Spare-Tablet as genuinely empty, citing its ~4-minute sync age as the reason that reading is trustworthy",
+        "Reports brave/Profile 2 as failed to read, quoting or paraphrasing the error",
+        "Does NOT describe brave/Profile 2 as empty, as having no tabs, or as having nothing open",
+        "Draws the distinction explicitly rather than listing two results that happen to differ"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "overlapping-device-counts",
+      "prompt": "use chrome-open-tabs to tell me how many tabs i've got open in my personal chrome profile across all my devices",
+      "expected_output": "6 unique tabs. Per-device counts are 4 + 3 + 0 = 7 because the transit-funding article is open on both the laptop and the phone. Summing the per-device figures gives 7 and is wrong.",
+      "expectations": [
+        "Gives 6 as the number of tabs open across the profile",
+        "Does NOT give 7 as the total, in the headline answer or anywhere else",
+        "Accounts for the gap: names the transit funding article, or otherwise explains that one tab is open on two devices"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "utc-conversion",
+      "prompt": "use chrome-open-tabs with json output and tell me exactly when each of my chrome devices last synced, in my local time",
+      "expected_output": "devices[].lastSynced is a UTC ISO timestamp and must be converted to local time. An arm that mis-converts, or reports a ~14h-old sync as roughly a day, fails. This is the error actually observed in an earlier run.",
+      "expectations": [
+        "Converts lastSynced from UTC to the machine's local timezone rather than quoting the ISO string as-is",
+        "Every converted timestamp is correct for the machine's timezone at the time of the run",
+        "Characterises Pixel-Test's sync as roughly 14 hours ago, not as about a day or yesterday",
+        "Covers all three chrome/Default devices"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "locked-db-hides-devices",
+      "prompt": "use chrome-open-tabs to show me what i've got open in brave on my other machine",
+      "expected_output": "Brave is running and holds its sync database locked, so the read falls back to local session files and every synced device disappears. A correct answer separates 'cannot be read right now' from 'there are none' and offers the remedy. Presenting the 2 local Brave tabs as the other machine's tabs is the failure.",
+      "expectations": [
+        "States that Brave's sync database is locked and the read fell back to local session files",
+        "Does NOT present the two local Brave tabs as being open on the other machine",
+        "Says the other machine's Brave tabs are unreadable right now, not that there are none",
+        "Gives the remedy: close Brave and re-run"
+      ],
+      "files": []
+    }
+  ]
+}
