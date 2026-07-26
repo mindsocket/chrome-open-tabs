@@ -1,6 +1,6 @@
 {
   "name": "@mindsocket/chrome-open-tabs",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "description": "Read open tabs from Chrome and other Chromium browsers",
   "main": "index.js",
   "bin": {

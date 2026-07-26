@@ -33,3 +33,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 # Finder (MacOS) folder config
 .DS_Store
 .claude/settings.local.json
+
+# skill-eval output — contains real browsing data
+skills/chrome-open-tabs-workspace/
+skills/chrome-open-tabs/evals/
